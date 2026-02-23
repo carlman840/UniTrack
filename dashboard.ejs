@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UniTrack Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <div class="w-64 h-screen bg-gray-900 text-white p-5">
+        <h2 class="text-2xl font-bold mb-6">🎓 UniTrack</h2>
+
+        <ul class="space-y-4">
+            <li class="hover:text-gray-300 cursor-pointer">Dashboard</li>
+            <li><a href="/transcript/download" class="hover:text-gray-300">Download Transcript</a></li>
+            <li><a href="/logout" class="hover:text-red-400">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 p-6">
+
+        <!-- HEADER -->
+        <div class="bg-white p-5 rounded-xl shadow mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-semibold">Welcome, <%= user.name %> 👋</h1>
+                <p class="text-gray-500">Semester: <%= user.semester %></p>
+            </div>
+            <div class="text-right">
+                <p class="text-gray-500">GPA</p>
+                <h2 class="text-2xl font-bold text-green-600"><%= gpa %></h2>
+            </div>
+        </div>
+
+        <!-- ADD FORMS -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+
+            <!-- Add Course -->
+            <div class="bg-white p-5 rounded-xl shadow">
+                <h2 class="font-semibold mb-3">Add Course</h2>
+                <form action="/courses/add" method="POST" class="space-y-2">
+                    <input type="text" name="course_name" placeholder="Course Name" class="w-full p-2 border rounded" required>
+                    <input type="number" name="credit_hours" placeholder="Credit Hours" class="w-full p-2 border rounded" required>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded w-full">Add</button>
+                </form>
+            </div>
+
+            <!-- Add Assignment -->
+            <div class="bg-white p-5 rounded-xl shadow">
+                <h2 class="font-semibold mb-3">Add Assignment</h2>
+                <form action="/assignments/add" method="POST" class="space-y-2">
+                    <select name="course_id" class="w-full p-2 border rounded">
+                        <% courses.forEach(course => { %>
+                            <option value="<%= course.id %>"><%= course.course_name %></option>
+                        <% }) %>
+                    </select>
+                    <input type="text" name="title" placeholder="Title" class="w-full p-2 border rounded" required>
+                    <input type="date" name="due_date" class="w-full p-2 border rounded" required>
+                    <button class="bg-green-600 text-white px-4 py-2 rounded w-full">Add</button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- COURSES -->
+        <div class="bg-white p-5 rounded-xl shadow mb-6">
+            <h2 class="font-semibold mb-4">Courses</h2>
+
+            <% courses.forEach(course => { %>
+                <div class="flex justify-between items-center border-b py-2">
+                    <div>
+                        <p class="font-medium"><%= course.course_name %></p>
+                        <p class="text-sm text-gray-500">Grade: <%= course.grade || "N/A" %></p>
+                    </div>
+
+                    <div class="flex gap-2">
+
+                        <form action="/courses/update-grade" method="POST">
+                            <input type="hidden" name="course_id" value="<%= course.id %>">
+                            <select name="grade" class="border p-1 rounded">
+                                <option>A</option><option>B</option><option>C</option><option>D</option><option>F</option>
+                            </select>
+                            <button class="bg-yellow-500 text-white px-2 py-1 rounded">Update</button>
+                        </form>
+
+                        <form action="/courses/delete" method="POST">
+                            <input type="hidden" name="course_id" value="<%= course.id %>">
+                            <button class="bg-red-600 text-white px-2 py-1 rounded">Delete</button>
+                        </form>
+
+                    </div>
+                </div>
+            <% }) %>
+
+        </div>
+
+        <!-- ASSIGNMENTS -->
+        <div class="bg-white p-5 rounded-xl shadow">
+            <h2 class="font-semibold mb-4">Assignments</h2>
+
+            <% assignments.forEach(assign => { %>
+                <div class="flex justify-between items-center border-b py-3">
+
+                    <div>
+                        <p class="font-medium"><%= assign.title %></p>
+                        <p class="text-sm text-gray-500">
+                            <%= assign.course_name %> • Due: 
+                            <%= new Date(assign.due_date).toISOString().slice(0,10) %>
+                        </p>
+
+                        <span class="text-sm font-semibold 
+                            <%= assign.status === 'Submitted' ? 'text-green-600' : 'text-red-500' %>">
+                            <%= assign.status %>
+                        </span>
+                    </div>
+
+                    <div class="flex gap-2">
+
+                        <% if(assign.status === "Pending"){ %>
+                            <a href="/submissions/add?assignment_id=<%= assign.id %>">
+                                <button class="bg-blue-600 text-white px-3 py-1 rounded">Submit</button>
+                            </a>
+                        <% } %>
+
+                        <form action="/assignments/delete" method="POST">
+                            <input type="hidden" name="assignment_id" value="<%= assign.id %>">
+                            <button class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+                        </form>
+
+                    </div>
+
+                </div>
+            <% }) %>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+<h2>Add Submission</h2>
+
+<form method="POST" action="/submissions/add">
+
+    Assignment:
+    <select name="assignment_id" required>
+        <% assignments.forEach(function(a){ %>
+            <option value="<%= a.id %>" 
+                <%= (selectedAssignment && selectedAssignment == a.id) ? "selected" : "" %>>
+                <%= a.title %>
+            </option>
+        <% }) %>
+    </select>
+    <br><br>
+
+    Marks:
+    <input type="number" name="marks" required>
+    <br><br>
+
+    <button type="submit">Submit</button>
+
+</form>
